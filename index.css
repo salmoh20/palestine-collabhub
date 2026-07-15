@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+html[dir="rtl"] {
+  text-align: right;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+}
