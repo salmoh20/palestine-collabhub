@@ -3,6 +3,7 @@ import { generateAccessCode } from './accessCode'
 
 const BUSINESS_SELECT = `
   id,
+  name,
   brand_name,
   description,
   category_id,

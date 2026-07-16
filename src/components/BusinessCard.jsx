@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 import { useLanguage } from '../context/LanguageContext'
 import ExpandableText from './ExpandableText'
 
@@ -145,12 +144,6 @@ function BusinessCard({ business }) {
               {t('card_whatsapp_label')}
             </a>
           )}
-          <Link
-            to={`/business/${id}`}
-            className="rounded-lg border border-gray-300 px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50"
-          >
-            {t('card_view_details')}
-          </Link>
         </div>
       </div>
     </div>

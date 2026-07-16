@@ -13,6 +13,7 @@ export default function BusinessForm({ initialValues, onSubmit, submitLabel, sub
   const [locations, setLocations] = useState([])
 
   const [form, setForm] = useState({
+    name: '',
     brand_name: '',
     description: '',
     category_id: '',
@@ -62,7 +63,7 @@ export default function BusinessForm({ initialValues, onSubmit, submitLabel, sub
     e.preventDefault()
     setLocalError('')
 
-    if (!form.brand_name.trim() || !form.description.trim() || (!form.category_id)) {
+    if (!form.name.trim() || !form.brand_name.trim() || !form.description.trim() || (!form.category_id)) {
       setLocalError(t('add_error_required'))
       return
     }
@@ -72,6 +73,7 @@ export default function BusinessForm({ initialValues, onSubmit, submitLabel, sub
     }
 
     const payload = {
+      name: form.name,
       brand_name: form.brand_name,
       description: form.description,
       category_id: isOtherCategory ? null : form.category_id,
@@ -94,6 +96,15 @@ export default function BusinessForm({ initialValues, onSubmit, submitLabel, sub
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4 bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+      <div>
+        <label className="block text-sm font-medium text-gray-700">{t('add_name_label')}</label>
+        <input
+          value={form.name}
+          onChange={(e) => updateField('name', e.target.value)}
+          className={inputClass}
+        />
+      </div>
+
       <div>
         <label className="block text-sm font-medium text-gray-700">{t('add_brand_label')}</label>
         <input

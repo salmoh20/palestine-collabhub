@@ -3,7 +3,6 @@ import { LanguageProvider } from './context/LanguageContext'
 import HomePage from './pages/HomePage'
 import AddBusinessPage from './pages/AddBusinessPage'
 import EditRequestPage from './pages/EditRequestPage'
-import BusinessDetailPage from './pages/BusinessDetailPage'
 
 function App() {
   return (
@@ -12,7 +11,6 @@ function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/add" element={<AddBusinessPage />} />
         <Route path="/edit" element={<EditRequestPage />} />
-        <Route path="/business/:id" element={<BusinessDetailPage />} />
       </Routes>
     </LanguageProvider>
   )

@@ -26,6 +26,12 @@ function PublicNav() {
             {t('nav_home')}
           </Link>
           <Link
+            to="/edit"
+            className="rounded-lg border border-gray-500 px-3.5 py-1.5 text-sm font-semibold text-gray-200 hover:border-ps-green hover:text-ps-green"
+          >
+            {t('nav_edit_business')}
+          </Link>
+          <Link
             to="/add"
             className="rounded-lg bg-ps-green px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-ps-green-dark"
           >
@@ -55,6 +61,13 @@ function PublicNav() {
         <nav className="md:hidden border-t border-white/10 bg-ps-black px-4 py-3 flex flex-col gap-3.5">
           <Link to="/" className={linkClass('/')} onClick={() => setMenuOpen(false)}>
             {t('nav_home')}
+          </Link>
+          <Link
+            to="/edit"
+            className="rounded-lg border border-gray-500 px-3.5 py-2 text-sm font-semibold text-gray-200 text-center"
+            onClick={() => setMenuOpen(false)}
+          >
+            {t('nav_edit_business')}
           </Link>
           <Link
             to="/add"
