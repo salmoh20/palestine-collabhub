@@ -1,85 +1,68 @@
 # Palestine CollabHub
 
-A directory platform for Palestinian businesses to register, showcase their services, and request partnerships with each other.
+A public directory of Palestinian businesses — no account needed to list or
+browse. Anyone can add a business; edits go through a review step that you
+handle directly in Supabase.
 
 ## Stack
 - React + Vite
-- Tailwind CSS (v4)
-- Supabase (auth + database)
+- Tailwind CSS v4 (Cairo typeface, Palestinian flag color theme)
+- Supabase (database only — no auth, no accounts, no admin app pages)
 - React Router
+
+## How it works
+
+**Adding a business** (`/add`): anyone fills out the form (brand name,
+description, category, one or more locations, contact info, social links) and
+it's live immediately — no signup. On success they're shown a one-time
+**access code**, which is the only way to edit the listing later.
+
+**Requesting an edit** (`/edit`): enter the access code to look up the
+business, then submit changes. This does NOT update the listing directly — it
+creates a row in the `edit_requests` table with the proposed data in
+`pending_data`, awaiting your review.
+
+**Moderation — done entirely in Supabase, no app UI**:
+- Open the Supabase Table Editor.
+- `businesses` table: each row's `status` column is `approved` (visible,
+  default) or `pending` (hidden). Flip it directly in the table to
+  hide/show a listing. Delete a row to remove it permanently.
+- `edit_requests` table: each pending row has `pending_data` (jsonb) with the
+  proposed changes.
+  - **To approve**: copy the values from `pending_data` onto the matching
+    row in `businesses` (by `business_id`), then delete the `edit_requests`
+    row.
+  - **To reject**: change that row's `status` from `pending` to `rejected`
+    and leave it — it's now invisible to the public (the app only ever reads
+    approved businesses) but kept for your own record.
+
+There is no login anywhere in this app — moderation happens with your own
+Supabase dashboard access, which already bypasses Row Level Security.
 
 ## Setup
 
-1. Install dependencies:
-   ```
-   npm install
-   ```
+1. `npm install`
+2. Run `palestine_collabhub_schema_v2.sql` in the Supabase SQL editor.
+3. `cp .env.example .env` and fill in `VITE_SUPABASE_URL` /
+   `VITE_SUPABASE_ANON_KEY`.
+4. `npm run dev`
 
-2. Set up Supabase:
-   - Create a project at https://supabase.com
-   - In the SQL editor, run the schema and seed files from your database folder (categories, locations, businesses, partnership_requests tables + RLS policies)
-   - Go to Project Settings -> API to get your project URL and anon key
+## What changed from the earlier (accounts-based) version
+- No signup/login/email-confirmation for business owners — that was the
+  actual complaint that triggered this rebuild.
+- No admin login or admin app pages either — moderation is done directly in
+  the Supabase dashboard.
+- The partnership-request / inbox feature is gone — it depended on knowing
+  who was logged in to send/receive a request. Direct contact info on each
+  card (phone/WhatsApp/email) is now the point of contact instead.
+- A business can now list **multiple locations**, not just one.
+- Category has a real "Other" option with free text, instead of being a fixed
+  list only.
+- Contact fields split into phone / WhatsApp / email separately. Social links
+  (Facebook/Instagram/TikTok) store just the username, not a full URL — the
+  app builds the link.
+- Search by business name added on the directory page.
 
-3. Configure environment variables:
-   ```
-   cp .env.example .env
-   ```
-   Then fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
-
-4. Run the dev server:
-   ```
-   npm run dev
-   ```
-
-## Project structure
-```
-src/
-  lib/            # Supabase client
-  pages/          # Route-level pages (Home, Register, Dashboard, Profile...)
-  components/     # Reusable UI pieces
-  context/        # React context (auth state, language/direction)
-  locales/        # Arabic/English translation strings
-```
-
-## Status
-- [x] Project setup
-- [x] Auth (phone-or-email login, one-step registration)
-- [x] Business card & public profile page
-- [x] Dashboard (browse, filter) + Inbox (partnership requests)
-- [x] Visual redesign — Palestinian flag color theme, cards show full info inline
-- [x] Edit profile, persistent header, modern dropdowns, redesigned Inbox
-- [x] Premium redesign pass — Cairo typeface, inline profile editing, expanded inbox cards
-- [x] Arabic/English i18n — Arabic default, RTL/LTR, mobile-responsive
-- [x] Real custom dropdown, richer inbox cards, Arabic grammar fix
-- [x] Forgot password, long-text overflow fix, wider dropdowns — this step
-
-## This round's fixes
-- **Forgot password** — added at `/forgot-password` (linked from the login
-  form) and `/reset-password` (where Supabase's emailed reset link lands).
-  Standard Supabase email-based reset; works because every account has a real
-  email even when they log in by phone.
-- **Fixed a real overflow bug**: a long, unbroken description (like the test
-  data in the screenshot) was breaking out of the card because there was no
-  wrap rule on it. Fixed with proper text wrapping, plus a "See more / See
-  less" toggle (`ExpandableText`, shared by the card, profile page, and inbox
-  cards) so long descriptions don't dominate the layout either.
-- **Description now has a visible label** ("Description" / "الوصف") on the
-  card and inbox request cards, instead of being unlabeled body text.
-- **Profile edit mode** now also shows the account email as a dimmed,
-  read-only field (it isn't part of what you can edit here, but it stays
-  visible instead of disappearing while editing).
-- **Dropdowns widened** (`min-width` bumped, option text no longer truncates)
-  so longer category names — especially the Arabic ones — display in full.
-
-## Auth design notes
-- Registration is **one form**: account credentials + full business profile together.
-- Email confirmation is still required (Supabase default) — but the business profile
-  data is stashed in the user's auth metadata at signup, and automatically turned into
-  a real `businesses` row the first time they log in after confirming. The user never
-  sees a second form.
-- Login accepts **either email or phone number**. Phone lookups go through the
-  `get_email_by_phone` SQL function (see `palestine_collabhub_phone_login.sql`) —
-  run that file in Supabase if you haven't yet.
-- No SMS/WhatsApp OTP — kept zero-cost per project constraints. The safety net against
-  fake/spam listings is manual moderation via the `is_published` flag on `businesses`,
-  not identity verification.
+## Deploying
+Same as before — see `vercel.json` (already in the repo) for the SPA rewrite
+rule. Push to GitHub, import into Vercel, set the two env vars, deploy.
